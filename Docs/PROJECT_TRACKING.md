@@ -33,7 +33,7 @@
 ## Final verification
 
 | Check | Status |
-|
-| Core application workflows in the working copy | Tested |
-| Clean-extraction rebuild of this archive | Done |
-| Database page added in the polished package | Done |
+
+| Core application workflows in the working copy - Tested.
+| Clean-extraction rebuild of this archive - Done.
+| Database page added in the polished package - Done.
