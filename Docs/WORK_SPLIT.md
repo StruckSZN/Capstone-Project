@@ -3,11 +3,11 @@
 ## Team members
 
 - Austin
-- Donovon
+- Donovan
 
 ## How the work was divided
 
-Austin and Dom divided the project workload evenly. We worked together on the overall design and integration, with both contributing to database work, application features, testing, and documentation. 
+Austin and Donovan divided the project workload evenly. We worked together on the overall design and integration, with both contributing to database work, application features, testing, and documentation. 
 
 ## Contributions across the project
 
