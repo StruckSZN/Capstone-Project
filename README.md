@@ -4,7 +4,7 @@ MealWise is a Windows desktop application for saving recipes, planning meals for
 
 ## Team
 
-Austin and Dom developed the application together as a school project. 
+Austin and Donovon developed the application together as a school project. 
 
 ## Features
 
