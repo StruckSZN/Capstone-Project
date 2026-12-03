@@ -5,7 +5,7 @@
 | Stage | Target date | Planned work |
 
 | Planning and design - November 6, 2026 - Proposal, README, wireframes, ERD, schema design, and API research.
-| Database and application foundation - November 13, 2026 | SQL scripts, sample data, application shell, database connection, and API foundation.
+| Database and application foundation - November 13, 2026 - SQL scripts, sample data, application shell, database connection, and API foundation.
 | Feature implementation and integration - November 27, 2026 - Recipe Library, weekly planner, grocery list, validation, and recipe import.
 | Testing and submission - December 8, 2026 - Regression checks, documentation, screenshots, and demonstration.
 
