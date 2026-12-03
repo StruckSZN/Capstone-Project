@@ -3,7 +3,7 @@
 ## Team members
 
 - Austin
-- Dom
+- Donovon
 
 ## How the work was divided
 
