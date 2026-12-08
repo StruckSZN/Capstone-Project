@@ -53,17 +53,27 @@ Austin and Donovan developed the application together as a school project.
 ## Repository layout
 
 MealWise-Capstone/
-├── Data/                 # SQL Server access and recipe import
-├── Docs/                 # Proposal, design, guides, planning, and reflection
-├── Forms/                # Windows Forms screens and shared UI components
-├── Models/               # TheMealDB response models
-├── Services/             # TheMealDB API client
-├── Sql/                  # Database setup, sample data, and SQL examples
-├── AppSettings.cs        # Connection-string configuration
-├── Program.cs            # Application entry point
-├── MealWise.sln          # Visual Studio solution
-├── MealWise.csproj       # .NET project definition
-└── README.md
+Data/# SQL Server access and recipe import
+
+Docs/# Proposal, design, guides, planning, and reflection
+
+Forms/# Windows Forms screens and shared UI components
+
+Models/ # TheMealDB response models
+
+Services/ # TheMealDB API client
+
+Sql/ # Database setup, sample data, and SQL examples
+
+AppSettings.cs # Connection-string configuration
+
+Program.cs - # Application entry point
+
+MealWise.sln - # Visual Studio solution
+
+MealWise.csproj - # .NET project definition
+
+README.md
 
 ## Database design
 
