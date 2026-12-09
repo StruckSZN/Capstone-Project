@@ -101,4 +101,4 @@ These low-fidelity layouts show the main screens and the intended flow between t
 +----------------------------------------------------------------+
 ```
 
-The Database page tests the configured connection and displays the database name returned by SQL Server.
+
