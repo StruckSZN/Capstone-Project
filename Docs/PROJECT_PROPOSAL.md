@@ -63,7 +63,7 @@ The database contains 15 tables: `AppUsers`, `DietaryRestrictions`, `UserDietary
 
 ## Project team
 
-The project was completed by Austin Carter and Dom.
+The project was completed by Austin Carter and Donovan.
 
 ## Acceptance criteria
 
