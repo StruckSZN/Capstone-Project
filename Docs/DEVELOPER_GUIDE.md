@@ -5,7 +5,7 @@
 - C# / .NET 8 Windows Forms
 - SQL Server LocalDB or SQL Server Express
 - `Microsoft.Data.SqlClient`
-- TheMealDB V1 REST API
+- TheMealDB 
 
 ## Repository structure
 
@@ -34,7 +34,6 @@ The project uses the `MealWise` namespace and the `MealWise.Data`, `MealWise.For
 6. Copy `appsettings.example.json` to `appsettings.json` in the project root and update the connection string, or set `CAPSTONE_CONNECTION_STRING`.
 7. Restore NuGet packages, build, and run the application.
 
-Do not run `01_CreateTables.sql` against a database that already has the MealWise tables. The script creates the schema; it is not a migration.
 
 ## Application flow
 
@@ -45,7 +44,7 @@ Do not run `01_CreateTables.sql` against a database that already has the MealWis
 5. `WeeklyMealPlannerControl` manages meal plans and planned entries.
 6. `GroceryListControl` generates and maintains grocery-list items for a selected plan.
 
-The SQL schema in `Sql/01_CreateTables.sql` is the source of truth for database objects and relationships. Update the schema, data-access code, ERD, and schema documentation together when a database change is made.
+The SQL schema in `Sql/01_CreateTables.sql` is the source of truth for database objects and relationships. 
 
 ## Database access conventions
 
@@ -57,7 +56,7 @@ The SQL schema in `Sql/01_CreateTables.sql` is the source of truth for database 
 
 ## Build and verification
 
-Build the solution in Visual Studio 2022 with the .NET 8 SDK. Run the application against the configured SQL Server database when checking database-dependent features.
+Build the solution in Visual Studio 2022 with the .NET 8 SDK. 
 
 For database checks, run `Sql/05_VerifyDatabase.sql`. For a transactional create/read/update/delete and relationship check, run `Sql/06_SmokeTest.sql` against a disposable test database after setup. The smoke test rolls back the records it creates.
 
