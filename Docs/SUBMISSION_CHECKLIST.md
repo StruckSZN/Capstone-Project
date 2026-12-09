@@ -22,13 +22,6 @@ The following application and database checks passed during development:
 - Weekly Meal Planner operations
 - Grocery-list generation, item editing and deletion, and purchased status
 
-## Items not included
-
-- Dated team meeting minutes
-- Dom's individual final reflection
-- GitHub issue and milestone IDs or links
-
-
 ## Package contents
 
 The archive includes `MealWise.sln` and `appsettings.example.json`. The local `appsettings.json` is excluded from source control because it contains a machine-specific connection string. A clean-extraction build of this final source revision has not yet been recorded.
