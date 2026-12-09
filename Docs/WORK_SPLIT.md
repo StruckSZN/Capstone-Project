@@ -7,7 +7,7 @@
 
 ## How the work was divided
 
-Austin and Donovan divided the project workload evenly. We worked together on the overall design and integration, with both contributing to database work, application features, testing, and documentation. 
+Austin and Donovan divided the project workload evenly. We worked together on the overall design and integration, with both contributing to database work, application features, and documentation. Austin did the final testing and review of the code. 
 
 ## Contributions across the project
 
