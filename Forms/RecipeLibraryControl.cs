@@ -28,7 +28,23 @@ public sealed class RecipeLibraryControl : UserControl
         top.Controls.Add(_search);
         top.Controls.Add(ModuleUi.Button("Search", async () => await RefreshRecipesAsync()));
         top.Controls.Add(ModuleUi.Button("Add recipe", async () => await EditRecipeAsync(null)));
-        top.Controls.Add(ModuleUi.Button("Edit selected", async () => await EditRecipeAsync(SelectedRecipeId())));
+        top.Controls.Add(ModuleUi.Button("Edit selected", async () =>
+        {
+            var id = SelectedRecipeId();
+
+            if (id is null)
+            {
+                MessageBox.Show(
+                    "Select a recipe first.",
+                    "Edit recipe",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                return;
+            }
+
+            await EditRecipeAsync(id);
+        }));
         top.Controls.Add(ModuleUi.Button("Delete selected", async () => await DeleteRecipeAsync()));
         Controls.Add(top);
 

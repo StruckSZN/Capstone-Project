@@ -23,7 +23,8 @@ public sealed class MealDbSearchControl : UserControl
     private readonly Button _saveButton = new();
 
     private ExternalMealDetails? _selectedDetails;
-    private bool _loadingDetails;
+    private CancellationTokenSource? _detailsLoadCts;
+    private bool _isSaving;
 
     private static readonly Color PageColor = Color.FromArgb(245, 247, 250);
     private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
@@ -72,6 +73,7 @@ public sealed class MealDbSearchControl : UserControl
             AutoEllipsis = true,
             Margin = Padding.Empty
         };
+
         root.Controls.Add(intro, 0, 0);
 
         var searchRow = new TableLayoutPanel
@@ -82,6 +84,7 @@ public sealed class MealDbSearchControl : UserControl
             RowCount = 1,
             Margin = new Padding(0, 4, 0, 8)
         };
+
         searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 155));
 
@@ -89,6 +92,7 @@ public sealed class MealDbSearchControl : UserControl
         _searchBox.Font = new Font("Segoe UI", 11F);
         _searchBox.PlaceholderText = "Try chicken, pasta, salmon...";
         _searchBox.Margin = new Padding(0, 3, 10, 3);
+
         _searchBox.KeyDown += async (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
@@ -157,6 +161,7 @@ public sealed class MealDbSearchControl : UserControl
         _resultsList.IntegralHeight = false;
         _resultsList.BorderStyle = BorderStyle.None;
         _resultsList.BackColor = Color.White;
+
         _resultsList.SelectedIndexChanged += async (_, _) =>
             await LoadSelectedDetailsAsync();
 
@@ -181,6 +186,7 @@ public sealed class MealDbSearchControl : UserControl
         detailLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 155));
         detailLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
         detailLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
+
         split.Panel2.Controls.Add(detailLayout);
 
         // RECIPE IMAGE
@@ -195,6 +201,7 @@ public sealed class MealDbSearchControl : UserControl
         _image.Dock = DockStyle.Fill;
         _image.SizeMode = PictureBoxSizeMode.Zoom;
         _image.BackColor = Color.White;
+
         imagePanel.Controls.Add(_image);
         detailLayout.Controls.Add(imagePanel, 0, 0);
 
@@ -235,10 +242,12 @@ public sealed class MealDbSearchControl : UserControl
         titlePanel.Controls.Add(_saveButton);
         titlePanel.Controls.Add(_detailMeta);
         titlePanel.Controls.Add(_detailTitle);
+
         detailLayout.Controls.Add(titlePanel, 1, 0);
 
         // INGREDIENTS
         var ingredientsPanel = BuildTitledPanel("Ingredients", _ingredientsList);
+
         detailLayout.Controls.Add(ingredientsPanel, 0, 1);
         detailLayout.SetColumnSpan(ingredientsPanel, 2);
 
@@ -246,6 +255,7 @@ public sealed class MealDbSearchControl : UserControl
         var instructionsPanel = BuildTitledPanel(
             "Cooking Instructions",
             _instructionsBox);
+
         detailLayout.Controls.Add(instructionsPanel, 0, 2);
         detailLayout.SetColumnSpan(instructionsPanel, 2);
 
@@ -267,6 +277,7 @@ public sealed class MealDbSearchControl : UserControl
             TextAlign = ContentAlignment.MiddleRight,
             Margin = Padding.Empty
         };
+
         root.Controls.Add(attribution, 0, 3);
 
         ResumeLayout(true);
@@ -313,6 +324,7 @@ public sealed class MealDbSearchControl : UserControl
 
         panel.Controls.Add(content);
         panel.Controls.Add(heading);
+
         content.Dock = DockStyle.Fill;
 
         if (content is ListBox listBox)
@@ -336,17 +348,22 @@ public sealed class MealDbSearchControl : UserControl
                 "Search",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+
             return;
         }
 
+        CancelDetailsLoad();
+
         _searchButton.Enabled = false;
         _searchButton.Text = "Searching...";
+
         _resultsList.DataSource = null;
         ClearDetails();
 
         try
         {
             var meals = await _api.SearchMealsAsync(term);
+
             _resultsList.DataSource = meals.ToList();
 
             if (meals.Count == 0)
@@ -373,34 +390,68 @@ public sealed class MealDbSearchControl : UserControl
         }
     }
 
+    private void CancelDetailsLoad()
+    {
+        var previousRequest = _detailsLoadCts;
+        _detailsLoadCts = null;
+
+        // The request disposes its own CancellationTokenSource in its finally block.
+        previousRequest?.Cancel();
+    }
+
     private async Task LoadSelectedDetailsAsync()
     {
-        if (_loadingDetails ||
-            _resultsList.SelectedItem is not ExternalMealSummary selected)
+        // Every selection change supersedes the previous detail request.
+        CancelDetailsLoad();
+
+        if (_resultsList.SelectedItem is not ExternalMealSummary selected)
         {
+            ClearDetails();
             return;
         }
 
-        _loadingDetails = true;
+        var requestCts = new CancellationTokenSource();
+        _detailsLoadCts = requestCts;
+
+        var cancellationToken = requestCts.Token;
+
+        // Do not leave the previous recipe available to the Save button.
+        _selectedDetails = null;
         _saveButton.Enabled = false;
         _detailTitle.Text = "Loading recipe...";
+        _detailMeta.Text = string.Empty;
+        _ingredientsList.Items.Clear();
+        _instructionsBox.Clear();
+        _image.ImageLocation = null;
 
         try
         {
-            _selectedDetails = await _api.GetMealDetailsAsync(selected.Id);
-            _detailTitle.Text = _selectedDetails.Name;
+            var details = await _api.GetMealDetailsAsync(
+                selected.Id,
+                cancellationToken);
+
+            // A response is allowed to update the UI only if it still belongs
+            // to the currently selected recipe and the latest request.
+            if (cancellationToken.IsCancellationRequested ||
+                !ReferenceEquals(_detailsLoadCts, requestCts) ||
+                _resultsList.SelectedItem is not ExternalMealSummary current ||
+                current.Id != selected.Id)
+            {
+                return;
+            }
+
+            _selectedDetails = details;
+            _detailTitle.Text = details.Name;
 
             _detailMeta.Text = string.Join(
                 " • ",
                 new[]
                 {
-                    _selectedDetails.Category,
-                    _selectedDetails.Area
+                    details.Category,
+                    details.Area
                 }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
-            _ingredientsList.Items.Clear();
-
-            foreach (var ingredient in _selectedDetails.Ingredients)
+            foreach (var ingredient in details.Ingredients)
             {
                 _ingredientsList.Items.Add(
                     string.IsNullOrWhiteSpace(ingredient.MeasureText)
@@ -409,14 +460,25 @@ public sealed class MealDbSearchControl : UserControl
             }
 
             _instructionsBox.Text =
-                _selectedDetails.Instructions ??
-                "No instructions were supplied.";
+                details.Instructions ?? "No instructions were supplied.";
 
-            _image.ImageLocation = _selectedDetails.ImageUrl;
-            _saveButton.Enabled = true;
+            _image.ImageLocation = details.ImageUrl;
+            _saveButton.Enabled = !_isSaving;
+        }
+        catch (OperationCanceledException)
+            when (cancellationToken.IsCancellationRequested)
+        {
+            // A newer selection or search replaced this request.
         }
         catch (Exception ex)
         {
+            // Ignore errors from an outdated request; only report the active one.
+            if (cancellationToken.IsCancellationRequested ||
+                !ReferenceEquals(_detailsLoadCts, requestCts))
+            {
+                return;
+            }
+
             _selectedDetails = null;
             _detailTitle.Text = "Could not load recipe";
 
@@ -428,25 +490,37 @@ public sealed class MealDbSearchControl : UserControl
         }
         finally
         {
-            _loadingDetails = false;
+            if (ReferenceEquals(_detailsLoadCts, requestCts))
+            {
+                _detailsLoadCts = null;
+            }
+
+            requestCts.Dispose();
         }
     }
 
     private async Task SaveSelectedRecipeAsync()
     {
-        if (_selectedDetails is null)
-            return;
+        // Save a stable snapshot so a later selection change cannot change
+        // which recipe this operation writes to the database.
+        var detailsToSave = _selectedDetails;
 
+        if (detailsToSave is null || _isSaving)
+        {
+            return;
+        }
+
+        _isSaving = true;
         _saveButton.Enabled = false;
         _saveButton.Text = "Saving...";
 
         try
         {
             var recipeId =
-                await _repository.SaveOrUpdateAsync(_selectedDetails);
+                await _repository.SaveOrUpdateAsync(detailsToSave);
 
             MessageBox.Show(
-                $"'{_selectedDetails.Name}' was saved to your recipe library (Recipe ID {recipeId}).",
+                $"'{detailsToSave.Name}' was saved to your recipe library (Recipe ID {recipeId}).",
                 "Recipe saved",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -461,8 +535,9 @@ public sealed class MealDbSearchControl : UserControl
         }
         finally
         {
-            _saveButton.Enabled = _selectedDetails is not null;
+            _isSaving = false;
             _saveButton.Text = "Save to recipe library";
+            _saveButton.Enabled = _selectedDetails is not null;
         }
     }
 
